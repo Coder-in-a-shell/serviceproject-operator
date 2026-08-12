@@ -1,0 +1,38 @@
+# Minimal sample: provisions the "team-a" namespace at the "small" tier with
+# no Helm release.
+apiVersion: infra.sudhir.dev/v1alpha1
+kind: ServiceProject
+metadata:
+  name: team-a
+spec:
+  tier: small
+---
+# Full-featured sample: "team-b" at the "medium" tier, with extra namespace
+# metadata and the bundled local sample chart (deploy/charts/sample)
+# installed as a Helm release.
+apiVersion: infra.sudhir.dev/v1alpha1
+kind: ServiceProject
+metadata:
+  name: team-b
+spec:
+  tier: medium
+  namespaceLabels:
+    cost-center: "1234"
+    team: team-b
+  namespaceAnnotations:
+    owner: team-b@example.com
+  helm:
+    chart: deploy/charts/sample
+    releaseName: team-b-sample
+    values:
+      replicaCount: 2
+      image:
+        repository: nginx
+        tag: "1.27-alpine"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 250m
+          memory: 256Mi

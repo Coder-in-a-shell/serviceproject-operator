@@ -1,0 +1,123 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: serviceprojects.infra.sudhir.dev
+spec:
+  group: infra.sudhir.dev
+  scope: Cluster
+  names:
+    kind: ServiceProject
+    listKind: ServiceProjectList
+    plural: serviceprojects
+    singular: serviceproject
+    shortNames:
+      - sp
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Tier
+          type: string
+          jsonPath: .spec.tier
+        - name: Namespace
+          type: string
+          jsonPath: .status.namespaceName
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          description: >-
+            ServiceProject is a cluster-scoped request for a self-service
+            namespace: it provisions a Namespace, a tiered ResourceQuota and
+            LimitRange, and optionally a Helm release.
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              type: object
+              properties:
+                tier:
+                  type: string
+                  description: Sizing profile applied to the namespace's ResourceQuota/LimitRange.
+                  enum: ["small", "medium", "large"]
+                  default: small
+                namespaceName:
+                  type: string
+                  description: Overrides the provisioned namespace name. Defaults to metadata.name.
+                namespaceLabels:
+                  type: object
+                  description: Extra labels merged onto the provisioned Namespace.
+                  additionalProperties:
+                    type: string
+                namespaceAnnotations:
+                  type: object
+                  description: Extra annotations merged onto the provisioned Namespace.
+                  additionalProperties:
+                    type: string
+                helm:
+                  type: object
+                  description: Optional Helm release installed into the provisioned namespace.
+                  required: ["chart"]
+                  properties:
+                    chart:
+                      type: string
+                      description: Local chart path or repository chart name.
+                    repo:
+                      type: string
+                      description: Helm chart repository URL (unused for local chart paths).
+                    version:
+                      type: string
+                      description: Chart version to install/upgrade.
+                    releaseName:
+                      type: string
+                      description: Overrides the Helm release name. Defaults to metadata.name.
+                    values:
+                      type: object
+                      description: Freeform Helm values, equivalent to a values.yaml file.
+                      x-kubernetes-preserve-unknown-fields: true
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                observedGeneration:
+                  type: integer
+                  format: int64
+                specHash:
+                  type: string
+                namespaceName:
+                  type: string
+                helmRevision:
+                  type: integer
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    required: ["type", "status"]
+                    properties:
+                      type:
+                        type: string
+                      status:
+                        type: string
+                      reason:
+                        type: string
+                      message:
+                        type: string
+                      observedGeneration:
+                        type: integer
+                        format: int64
+                      lastTransitionTime:
+                        type: string
+                        format: date-time

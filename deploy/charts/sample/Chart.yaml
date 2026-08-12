@@ -1,0 +1,9 @@
+apiVersion: v2
+name: sample
+description: >-
+  Minimal sample chart (Deployment + Service) used by config/samples to
+  demonstrate the ServiceProject operator's optional Helm integration. Has no
+  external chart-repository dependency so it works entirely offline.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
